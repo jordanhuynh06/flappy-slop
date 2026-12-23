@@ -52,7 +52,7 @@ class Bird:
                 self.jump()
 
     
-def main(population):
+def main(population,clocktick):
     p.init()
     screen = p.display.set_mode((500,800))
     clock = p.time.Clock()
@@ -115,7 +115,7 @@ def main(population):
                     bird.alive = False
         running = True in [bird.alive for bird in birds]
         p.display.flip()
-        clock.tick(6000)
+        clock.tick(clocktick)
         
         
     p.quit()

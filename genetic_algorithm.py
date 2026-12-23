@@ -1,19 +1,23 @@
 import random
 import copy
 import numpy as np
+import pickle
 
 from neural_network import NeuralNetwork
 from game import main
 
 class GeneticAlgorithm:
     generation = 0
-    def __init__(self,population_size = 100):
+    def __init__(self,population_size = 100,parent_1 = None, parent_2 = None):
         self.population_size = population_size
-        self.population = [NeuralNetwork() for _ in range (population_size)]
+        if (parent_1,parent_2) == (None, None):
+            self.population = [NeuralNetwork() for _ in range (population_size)]
+        else:
+            self.next_generation(parent_1 =parent_1,parent_2=parent_2)
 
     def selection(self):
 
-        list_fitness = [value for key, value in main(self.population).items()]
+        list_fitness = [value for key, value in main(self.population,0).items()]
         index_best_1 = list_fitness.index(max(list_fitness))
         best_score = max(list_fitness)
         best_1 = self.population[index_best_1]
@@ -21,6 +25,8 @@ class GeneticAlgorithm:
         index_best_2 = list_fitness.index(max(list_fitness))
         best_2 = self.population[index_best_2]
         print(f"Score parent 1: {best_score}")
+        with open("data.pkl", "wb") as file:
+            pickle.dump((best_1,best_2),file)
         return best_1,best_2
 
     def crossover(self,parent_1,parent_2):
@@ -71,10 +77,11 @@ class GeneticAlgorithm:
         child.bias_2[mask_b2] += np.random.uniform(-0.2,0.2,child.bias_2.shape)[mask_b2]
 
 
-    def next_generation(self):
+    def next_generation(self,parent_1 = None, parent_2 = None):
         GeneticAlgorithm.generation += 1
-        parent_1, parent_2 = self.selection()
-        self.population  =[self.crossover(parent_1,parent_2) for _ in range(100)]
+        if (parent_1, parent_2) == (None, None):
+            parent_1, parent_2 = self.selection()
+        self.population = [self.crossover(parent_1,parent_2) for _ in range(100)]
         for child in self.population:
             self.mutation(child)
 
